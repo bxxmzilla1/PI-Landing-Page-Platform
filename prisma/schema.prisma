@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum LeadStatus {
+  qualified
+  disqualified
+}
+
+model Lead {
+  id               String     @id @default(cuid())
+  createdAt        DateTime   @default(now())
+  status           LeadStatus
+  disqualifyReason String?
+
+  /// Array of { questionKey, question, answer } with the full text shown to the visitor.
+  answers      Json
+  accidentWhen String?
+  accidentType String?
+  injured      String?
+  treatment    String?
+  fault        String?
+  lawyerStatus String?
+  state        String?
+
+  fullName       String?
+  /// E.164, e.g. +15555550123
+  phone          String?
+  consentText    String?
+  consentVersion String?
+  consentAt      DateTime?
+
+  ip        String?
+  userAgent String?
+  pageUrl   String?
+  utm       Json?
+  fbclid    String?
+  fbp       String?
+  fbc       String?
+
+  deliveredAt       DateTime?
+  deliveryAttempts  Int       @default(0)
+  lastDeliveryError String?
+  /// Set when the platform acknowledges the lead through the pull API.
+  ackedAt           DateTime?
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([phone, createdAt])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  /// First 8 characters of the secret part of the key, shown in the admin.
+  prefix     String
+  /// SHA-256 hex of the full key. The raw key is never stored.
+  keyHash    String    @unique
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  @@index([prefix])
+}
+
+model Settings {
+  id            Int     @id @default(1)
+  brandName     String  @default("Your Brand")
+  themeId       String  @default("blue")
+  callbackPhone String?
+
+  webhookUrl    String?
+  /// Encrypted with ENCRYPTION_KEY.
+  webhookSecret String?
+
+  metaPixelId       String?
+  /// Encrypted with ENCRYPTION_KEY.
+  metaCapiToken     String?
+  metaTestEventCode String?
+
+  updatedAt DateTime @updatedAt
+}
+
+model BlockedVisitor {
+  id        String   @id @default(cuid())
+  ip        String?
+  /// E.164
+  phone     String?
+  cookieId  String?
+  reason    String
+  leadId    String?
+  createdAt DateTime @default(now())
+
+  @@index([ip])
+  @@index([phone])
+  @@index([cookieId])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}

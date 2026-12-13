@@ -14,3 +14,7 @@ npm-debug.log*
 admin-design-reference.html
 landing-design-reference.html
 cursor-prompt-pi-landing*.md
+
+.env*
+!.env.example
+.tmp*

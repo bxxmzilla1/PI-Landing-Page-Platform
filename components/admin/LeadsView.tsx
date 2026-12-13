@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { STATE_NAMES } from "@/lib/states";
 import type { AnswerRecord } from "@/lib/quiz";
-import { blockLead, resendLead } from "@/app/admin/actions";
+import { blockLead, deleteLead, resendLead } from "@/app/admin/actions";
 import { Button, StatusMsg, StatusPill, td, th } from "./ui";
 
 export type AdminLead = {
@@ -290,6 +290,21 @@ export default function LeadsView({
                 }}
               >
                 {sel.blocked ? "Blocked" : "Block"}
+              </Button>
+              <Button
+                variant="danger"
+                disabled={pending}
+                onClick={() => {
+                  const who = sel.fullName ?? "this anonymous visitor";
+                  const note = sel.blocked ? " They stay on the Blocked list until you remove them there." : "";
+                  if (confirm(`Permanently delete the lead for ${who}? This can't be undone.${note}`)) {
+                    const id = sel.id;
+                    run(() => deleteLead(id));
+                    setSelId(null);
+                  }
+                }}
+              >
+                Delete lead
               </Button>
               <StatusMsg msg={msg} />
             </div>

@@ -237,6 +237,15 @@ export async function blockLead(id: string): Promise<ActionResult> {
   return { ok: true, message: "Blocked" };
 }
 
+/** Deletes the lead only. Any Blocked row for this person stays until it's removed on the Blocked tab. */
+export async function deleteLead(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  const { count } = await prisma.lead.deleteMany({ where: { id } });
+  if (count === 0) return { ok: false, error: "Lead not found" };
+  revalidatePath("/admin/leads");
+  return { ok: true, message: "Lead deleted" };
+}
+
 export async function unblock(id: string): Promise<ActionResult> {
   await requireAdmin();
   await prisma.blockedVisitor.deleteMany({ where: { id } });

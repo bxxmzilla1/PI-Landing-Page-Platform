@@ -8,7 +8,7 @@ import { isStateName } from "@/lib/states";
 import { toE164 } from "@/lib/phone";
 import { clientIp, readJson, userAgent } from "@/lib/request";
 import { rateLimit } from "@/lib/ratelimit";
-import { DQ_COOKIE, VISITOR_COOKIE, dqCookieOptions, isBlocked } from "@/lib/blocklist";
+import { VISITOR_COOKIE, isBlocked } from "@/lib/blocklist";
 import { CONSENT_VERSION, consentText } from "@/lib/consent";
 import { getPublicSettings } from "@/lib/settings";
 import { deliverLead } from "@/lib/webhook";
@@ -34,7 +34,6 @@ export async function POST(req: Request) {
 
   const jar = await cookies();
   const cookieId = jar.get(VISITOR_COOKIE)?.value ?? null;
-  if (jar.get(DQ_COOKIE)?.value === "1") return fail(403, "Not eligible", "blocked");
 
   // Never trust the client: re-run the screening rules.
   const evaluated = evaluateAnswers(body.answers);
@@ -61,9 +60,7 @@ export async function POST(req: Request) {
     await prisma.blockedVisitor.create({
       data: { ip, cookieId, phone, reason: evaluated.disqualifiedBy.answer, leadId: lead.id },
     });
-    const res = fail(403, "Not eligible", "disqualified");
-    res.cookies.set(DQ_COOKIE, "1", dqCookieOptions);
-    return res;
+    return fail(403, "Not eligible", "disqualified");
   }
 
   if (await isBlocked({ ip, cookieId, phone })) return fail(403, "Not eligible", "blocked");

@@ -99,7 +99,7 @@ Open http://localhost:3000 and http://localhost:3000/admin.
 
 **Quiz.** Six questions, then state, then contact. Edit text, answers, icons and which answers disqualify in `lib/quiz.ts`. The server re-checks every rule, so a tampered request can't skip screening.
 
-**Disqualified visitors** get a `dq=1` cookie for 90 days, and a row in Blocked with their IP and browser id. A visitor is turned away if their cookie, browser id or phone matches a row, or their IP matches a row from the last 30 days. Disqualified answers are still saved as leads (no contact details) so you can see drop-off.
+**Disqualified visitors** get a row in Blocked with their IP and browser id. A visitor is turned away if their browser id or phone matches a row, or their IP matches a row from the last 30 days. The Blocked table is the only source of truth, so removing a row lets that visitor take the quiz again on their next page load. Disqualified answers are still saved as leads (no contact details) so you can see drop-off.
 
 **Qualified leads** are saved, then sent to your webhook (signed, retried 3 times with backoff) and to Meta CAPI as a `Lead` event in the background. Duplicate phones within 30 days are rejected. Each lead stores the exact consent text, its version, timestamp, IP, user agent, page URL, UTM, `fbclid`, `_fbp` and `_fbc`.
 

@@ -5,9 +5,9 @@ import { dqSchema } from "@/lib/schemas";
 import { answerColumns, evaluateAnswers } from "@/lib/quiz";
 import { clientIp, readJson, userAgent } from "@/lib/request";
 import { rateLimit } from "@/lib/ratelimit";
-import { DQ_COOKIE, VISITOR_COOKIE, dqCookieOptions } from "@/lib/blocklist";
+import { VISITOR_COOKIE } from "@/lib/blocklist";
 
-/** Records a disqualified visitor: saves their partial answers, blocks IP + cookie, sets dq=1. */
+/** Records a disqualified visitor: saves their partial answers and blocks their IP + browser id. */
 export async function POST(req: Request) {
   const ip = clientIp(req.headers);
   if (!(await rateLimit(`dq:${ip ?? "unknown"}`, 20, 60 * 60 * 1000))) {
@@ -45,7 +45,5 @@ export async function POST(req: Request) {
     data: { ip, cookieId, reason: result.disqualifiedBy.answer, leadId: lead.id },
   });
 
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(DQ_COOKIE, "1", dqCookieOptions);
-  return res;
+  return NextResponse.json({ ok: true });
 }

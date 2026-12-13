@@ -70,9 +70,16 @@ input {
   transform: translateY(4px);
   box-shadow: 0 0 0 var(--c-dark) !important;
 }
-.opt:hover {
-  border-color: var(--c-primary) !important;
-  background: var(--c-tint) !important;
+/* Touch screens keep :hover on whatever sits under the last tap, which would pre-highlight
+   the answer in the same spot on the next question. */
+@media (hover: hover) and (pointer: fine) {
+  .opt:hover {
+    border-color: var(--c-primary) !important;
+    background: var(--c-tint) !important;
+  }
+  .opt:hover .chip {
+    transform: scale(1.1) rotate(-6deg);
+  }
 }
 .opt:active {
   transform: translateY(3px);
@@ -96,9 +103,6 @@ input {
   outline: none;
 }
 
-.opt:hover .chip {
-  transform: scale(1.1) rotate(-6deg);
-}
 .chip {
   transition: transform 0.2s;
 }

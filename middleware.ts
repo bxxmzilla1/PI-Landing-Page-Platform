@@ -59,6 +59,8 @@ export async function middleware(req: NextRequest) {
       maxAge: 60 * 60 * 24 * 365,
     });
   }
+  // Retired "dq" cookie: blocking is decided only by the Blocked table now.
+  if (req.cookies.get("dq")) res.cookies.delete("dq");
   return res;
 }
 

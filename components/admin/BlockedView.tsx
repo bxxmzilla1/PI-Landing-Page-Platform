@@ -74,8 +74,7 @@ export default function BlockedView({ rows }: { rows: Row[] }) {
         </table>
       </div>
       <p className="m-0 text-[13px] text-muted">
-        Removing a row unblocks the IP and phone. A visitor who was turned away on this device also has a 90-day browser cookie, so they may need
-        to use a different browser.
+        Removing a row unblocks that IP, phone and browser right away. The next time they load the page they can take the quiz again.
       </p>
     </div>
   );

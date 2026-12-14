@@ -5,7 +5,7 @@ Next.js 15 (App Router), Tailwind, Prisma on Supabase Postgres, deployed on Verc
 
 - `/` — the quiz (questions live in `lib/quiz.ts`)
 - `/privacy`, `/terms` — rendered from `content/legal/*.md`
-- `/admin` — leads, API keys, webhook, Meta Pixel/CAPI, branding, blocked visitors
+- `/admin` — leads, API keys, webhook, Meta Pixel/CAPI, OpenAI pixel, branding, blocked visitors
 - `/api/v1/leads` — pull API for your platform (see [`docs/API.md`](docs/API.md))
 
 ## Environment variables
@@ -109,6 +109,8 @@ Open http://localhost:3000 and http://localhost:3000/admin.
 
 **Meta.** The pixel loads only when a Pixel ID is set (no redeploy needed; settings are cached for up to 60 seconds). Browser events: `PageView`, `ViewContent` (Get started), `Lead`. `PageView` and `Lead` are also sent server-side with the same `event_id` for deduplication. Only hashed phone, first/last name, state and country plus `fbp`/`fbc`/IP/user agent go to Meta — never quiz answers.
 
+**OpenAI (ChatGPT Ads) pixel.** Set the Pixel ID in Integrations. Loads `oaiq.min.js` and sends `page_viewed` on load and `lead_created` (with the same `event_id` as Meta's `Lead`) on a qualified submission. No answers or contact details are sent. Debug mode logs SDK activity to the browser console.
+
 **TrustedForm / Jornaya.** Search for `TrustedForm` in `components/Quiz.tsx` and `app/api/leads/route.ts` for where to add the certificate field.
 
-**Security.** Admin password is compared in constant time, login is rate limited (5 tries per 15 minutes per IP), the session cookie is httpOnly, secure, SameSite=strict and signed. API keys are stored as SHA-256 hashes. A nonce-based Content Security Policy allows only this site plus `connect.facebook.net` and `www.facebook.com`. `robots.txt` disallows `/admin` and `/api`.
+**Security.** Admin password is compared in constant time, login is rate limited (5 tries per 15 minutes per IP), the session cookie is httpOnly, secure, SameSite=strict and signed. API keys are stored as SHA-256 hashes. A nonce-based Content Security Policy allows only this site plus `connect.facebook.net`, `www.facebook.com`, `bzrcdn.openai.com` and `bzr.openai.com`. `robots.txt` disallows `/admin` and `/api`.

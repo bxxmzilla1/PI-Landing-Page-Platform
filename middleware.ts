@@ -7,11 +7,11 @@ const isDev = process.env.NODE_ENV !== "production";
 function buildCsp(nonce: string) {
   return [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://connect.facebook.net${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://connect.facebook.net https://bzrcdn.openai.com${isDev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob: https://www.facebook.com`,
     `font-src 'self' data:`,
-    `connect-src 'self' https://www.facebook.com https://connect.facebook.net${isDev ? " ws: wss:" : ""}`,
+    `connect-src 'self' https://www.facebook.com https://connect.facebook.net https://bzr.openai.com https://bzrcdn.openai.com${isDev ? " ws: wss:" : ""}`,
     `frame-src https://www.facebook.com`,
     `object-src 'none'`,
     `base-uri 'self'`,

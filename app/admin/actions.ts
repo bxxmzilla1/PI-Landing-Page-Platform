@@ -181,6 +181,29 @@ export async function sendTestEvent(): Promise<ActionResult> {
   return result.ok ? { ok: true, message: "Test event sent. Check Events Manager → Test events." } : { ok: false, error: result.error };
 }
 
+/* ---------------- OpenAI (ChatGPT Ads) pixel ---------------- */
+
+const openaiPixelSchema = z.object({
+  pixelId: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^[A-Za-z0-9_-]{8,64}$/.test(v), "Pixel ID should be letters and numbers only"),
+  debug: z.boolean(),
+});
+
+export async function saveOpenAIPixel(input: z.infer<typeof openaiPixelSchema>): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = openaiPixelSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  await ensureSettings();
+  await prisma.settings.update({
+    where: { id: 1 },
+    data: { openaiPixelId: parsed.data.pixelId || null, openaiPixelDebug: parsed.data.debug },
+  });
+  invalidateSettings();
+  return { ok: true, message: "Saved" };
+}
+
 /* ---------------- Branding ---------------- */
 
 const brandingSchema = z.object({

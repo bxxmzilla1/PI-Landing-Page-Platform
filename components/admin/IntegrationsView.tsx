@@ -6,6 +6,7 @@ import {
   regenerateWebhookSecret,
   revealWebhookSecret,
   saveMeta,
+  saveOpenAIPixel,
   saveWebhookUrl,
   sendTestEvent,
   sendTestLead,
@@ -22,6 +23,8 @@ export default function IntegrationsView(props: {
   pixelId: string;
   testEventCode: string;
   hasToken: boolean;
+  openaiPixelId: string;
+  openaiPixelDebug: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -36,11 +39,15 @@ export default function IntegrationsView(props: {
   const [token, setToken] = useState("");
   const [metaMsg, setMetaMsg] = useState<Msg>(null);
 
+  const [oaiId, setOaiId] = useState(props.openaiPixelId);
+  const [oaiDebug, setOaiDebug] = useState(props.openaiPixelDebug);
+  const [oaiMsg, setOaiMsg] = useState<Msg>(null);
+
   const go = (fn: () => Promise<void>) => startTransition(fn);
 
   return (
     <div className="flex max-w-[820px] flex-col gap-5 px-5 py-7 lg:px-8">
-      <PageHeader title="Integrations" subtitle="Where leads get sent, and your Meta tracking." />
+      <PageHeader title="Integrations" subtitle="Where leads get sent, and your Meta and ChatGPT ads tracking." />
 
       <Card className="flex flex-col gap-3">
         <h2 className="m-0 text-[17px] font-extrabold">Platform webhook</h2>
@@ -186,6 +193,41 @@ export default function IntegrationsView(props: {
             </Button>
           )}
           <StatusMsg msg={metaMsg} />
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="m-0 text-[17px] font-extrabold">OpenAI (ChatGPT Ads) pixel</h2>
+        <Label htmlFor="oai">Pixel ID</Label>
+        <Input
+          id="oai"
+          className="-mt-1.5"
+          autoComplete="off"
+          value={oaiId}
+          onChange={(e) => setOaiId(e.target.value)}
+          placeholder="From Ads Manager → Conversions"
+        />
+        <label className="flex items-center gap-2 text-sm font-bold">
+          <input type="checkbox" checked={oaiDebug} onChange={(e) => setOaiDebug(e.target.checked)} className="h-[18px] w-[18px] accent-[var(--c-primary)]" />
+          Debug mode (logs pixel activity to the browser console)
+        </label>
+        <p className="m-0 text-[13px] text-muted">
+          Events sent: page_viewed, lead_created. Quiz answers and contact details are never sent to OpenAI. Turn debug mode off once you&apos;ve
+          confirmed events in Ads Manager.
+        </p>
+        <div className="flex flex-wrap items-center gap-[10px]">
+          <Button
+            disabled={pending}
+            onClick={() =>
+              go(async () => {
+                setOaiMsg(toMsg(await saveOpenAIPixel({ pixelId: oaiId, debug: oaiDebug }), "Saved"));
+                router.refresh();
+              })
+            }
+          >
+            Save
+          </Button>
+          <StatusMsg msg={oaiMsg} />
         </div>
       </Card>
     </div>

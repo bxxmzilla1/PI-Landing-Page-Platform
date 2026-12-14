@@ -39,6 +39,8 @@ export type PublicSettings = {
   callbackPhone: string | null;
   callbackPhoneDisplay: string | null;
   metaPixelId: string | null;
+  openaiPixelId: string | null;
+  openaiPixelDebug: boolean;
 };
 
 /** Values safe to send to the browser. */
@@ -50,5 +52,7 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     callbackPhone: s?.callbackPhone ?? null,
     callbackPhoneDisplay: s?.callbackPhone ? formatPhoneDisplay(s.callbackPhone) : null,
     metaPixelId: s?.metaPixelId || null,
+    openaiPixelId: s?.openaiPixelId || null,
+    openaiPixelDebug: s?.openaiPixelDebug ?? false,
   };
 }

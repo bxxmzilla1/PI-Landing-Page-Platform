@@ -45,7 +45,7 @@ You can opt out of texts at any time by replying **STOP**. To stop calls, tell t
 We share your information with:
 - **Participating attorneys and law firms.** We share your questionnaire answers and contact details with a law firm that may want to discuss your possible case. **Participating law firms may pay us** for connecting them with people who submit inquiries. Each law firm uses your information under its own privacy policy.
 - **Service providers** that help us run the Site, host data, make and record calls, provide AI voice assistance, send texts, and prevent fraud. They may only use your information to provide services to us.
-- **Advertising and analytics partners**, such as Meta, through cookies and pixels. We share limited technical information (such as page visits and that a form was submitted, plus hashed contact details for ad measurement). **We do not share your questionnaire answers about your accident, injuries or medical treatment with advertising platforms.**
+- **Advertising and analytics partners**, such as Meta and OpenAI (ChatGPT ads), through cookies and pixels. We share limited technical information (such as page visits and that a form was submitted, plus hashed contact details for ad measurement). **We do not share your questionnaire answers about your accident, injuries or medical treatment with advertising platforms.**
 - **Legal and safety purposes**, when required by law, subpoena or court order, or to protect our rights or the safety of others.
 - **Business transfers**, if we are involved in a merger, acquisition or sale of assets.
 

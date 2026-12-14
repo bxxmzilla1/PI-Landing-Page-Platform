@@ -84,6 +84,10 @@ model Settings {
   metaCapiToken     String?
   metaTestEventCode String?
 
+  /// ChatGPT Ads Measurement Pixel (oaiq).
+  openaiPixelId    String?
+  openaiPixelDebug Boolean @default(false)
+
   updatedAt DateTime @updatedAt
 }
 

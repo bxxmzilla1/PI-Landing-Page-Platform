@@ -10,6 +10,8 @@ export default async function IntegrationsPage() {
       pixelId={s?.metaPixelId ?? ""}
       testEventCode={s?.metaTestEventCode ?? ""}
       hasToken={!!s?.metaCapiToken}
+      openaiPixelId={s?.openaiPixelId ?? ""}
+      openaiPixelDebug={s?.openaiPixelDebug ?? false}
     />
   );
 }

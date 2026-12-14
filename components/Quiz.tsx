@@ -21,6 +21,7 @@ import type { ThemeColors } from "@/lib/themes";
 declare global {
   interface Window {
     fbq?: (...args: unknown[]) => void;
+    oaiq?: (...args: unknown[]) => void;
   }
 }
 
@@ -183,6 +184,7 @@ export default function Quiz(props: Props) {
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string; error?: string };
       if (res.ok && data.ok) {
         track("Lead", {}, eventId);
+        window.oaiq?.("measure", "lead_created", { type: "customer_action" }, { event_id: eventId });
         setStep(DONE_STEP);
         return;
       }

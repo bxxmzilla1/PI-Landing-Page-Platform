@@ -109,7 +109,7 @@ Open http://localhost:3000 and http://localhost:3000/admin.
 
 **Meta.** The pixel loads only when a Pixel ID is set (no redeploy needed; settings are cached for up to 60 seconds). Browser events: `PageView`, `ViewContent` (Get started), `Lead`. `PageView` and `Lead` are also sent server-side with the same `event_id` for deduplication. Only hashed phone, first/last name, state and country plus `fbp`/`fbc`/IP/user agent go to Meta — never quiz answers.
 
-**OpenAI (ChatGPT Ads) pixel.** Set the Pixel ID in Integrations. Loads `oaiq.min.js` and sends `page_viewed` on load and `lead_created` (with the same `event_id` as Meta's `Lead`) on a qualified submission. No answers or contact details are sent. Debug mode logs SDK activity to the browser console.
+**OpenAI (ChatGPT Ads) pixel and Conversions API.** Set the Pixel ID (and optionally the Conversions API key) in Integrations. The pixel loads `oaiq.min.js` and sends `page_viewed` on load and `lead_created` on a qualified submission. With a key, the server also sends `lead_created` with the same event ID (OpenAI deduplicates on Pixel ID + event name + ID), plus the pixel's `__oppref` click ID and `__obref` browser ID cookies, hashed phone and first/last name, state, IP and user agent. Never quiz answers. **Send test event** uses `validate_only`, so nothing is recorded. Debug mode logs SDK activity to the browser console.
 
 **TrustedForm / Jornaya.** Search for `TrustedForm` in `components/Quiz.tsx` and `app/api/leads/route.ts` for where to add the certificate field.
 

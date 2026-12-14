@@ -6,13 +6,14 @@ import { leadSchema } from "@/lib/schemas";
 import { answerColumns, evaluateAnswers } from "@/lib/quiz";
 import { isStateName } from "@/lib/states";
 import { toE164 } from "@/lib/phone";
-import { clientIp, readJson, userAgent } from "@/lib/request";
+import { clientIp, readJson, siteUrl, userAgent } from "@/lib/request";
 import { rateLimit } from "@/lib/ratelimit";
 import { VISITOR_COOKIE, isBlocked } from "@/lib/blocklist";
 import { CONSENT_VERSION, consentText } from "@/lib/consent";
 import { getPublicSettings } from "@/lib/settings";
 import { deliverLead } from "@/lib/webhook";
 import { resolveFbc, sendCapiEvent } from "@/lib/meta";
+import { resolveOppref, sendOpenAILead } from "@/lib/openai-capi";
 
 export const maxDuration = 60;
 
@@ -107,6 +108,20 @@ export async function POST(req: Request) {
         eventId: body.eventId,
         sourceUrl: body.pageUrl,
         user: { phone, fullName: body.fullName, state: body.state, fbp, fbc, ip, userAgent: ua },
+      }),
+    );
+    const oaiConsent = jar.get("__oaiq_consent")?.value !== "false";
+    waitUntil(
+      sendOpenAILead({
+        eventId: body.eventId,
+        sourceUrl: body.pageUrl || `${siteUrl(req.headers)}/`,
+        phone,
+        fullName: body.fullName,
+        state: body.state,
+        ip,
+        userAgent: ua,
+        oppref: oaiConsent ? resolveOppref(jar.get("__oppref")?.value, body.pageUrl) : null,
+        obref: oaiConsent ? (jar.get("__obref")?.value ?? null) : null,
       }),
     );
   }

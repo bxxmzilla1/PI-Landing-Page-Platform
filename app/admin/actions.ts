@@ -12,6 +12,7 @@ import { THEME_IDS } from "@/lib/themes";
 import { toE164 } from "@/lib/phone";
 import { deliverLead, postSigned, webhookPayload } from "@/lib/webhook";
 import { sendCapiEvent } from "@/lib/meta";
+import { sendOpenAILead } from "@/lib/openai-capi";
 import { clientIp, userAgent, siteUrl } from "@/lib/request";
 import { CONSENT_VERSION, consentText } from "@/lib/consent";
 import { QUESTIONS } from "@/lib/quiz";
@@ -189,19 +190,47 @@ const openaiPixelSchema = z.object({
     .trim()
     .refine((v) => v === "" || /^[A-Za-z0-9_-]{8,64}$/.test(v), "Pixel ID should be letters and numbers only"),
   debug: z.boolean(),
+  capiKey: z.string().trim().max(1000),
+  clearKey: z.boolean().optional(),
 });
 
 export async function saveOpenAIPixel(input: z.infer<typeof openaiPixelSchema>): Promise<ActionResult> {
   await requireAdmin();
   const parsed = openaiPixelSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const { pixelId, debug, capiKey, clearKey } = parsed.data;
   await ensureSettings();
   await prisma.settings.update({
     where: { id: 1 },
-    data: { openaiPixelId: parsed.data.pixelId || null, openaiPixelDebug: parsed.data.debug },
+    data: {
+      openaiPixelId: pixelId || null,
+      openaiPixelDebug: debug,
+      ...(capiKey ? { openaiCapiKey: encrypt(capiKey) } : clearKey ? { openaiCapiKey: null } : {}),
+    },
   });
   invalidateSettings();
   return { ok: true, message: "Saved" };
+}
+
+/** Sends a lead_created with validate_only, so OpenAI checks the key and payload without recording a conversion. */
+export async function sendOpenAITestEvent(): Promise<ActionResult> {
+  await requireAdmin();
+  const s = await getSettingsFresh();
+  if (!s?.openaiPixelId || !s.openaiCapiKey) return { ok: false, error: "Save a Pixel ID and Conversions API key first." };
+  const h = await headers();
+  const result = await sendOpenAILead(
+    {
+      eventId: `test_${Date.now()}`,
+      sourceUrl: siteUrl(h) + "/",
+      phone: "+15555550123",
+      fullName: "Test Lead",
+      state: "Texas",
+      ip: clientIp(h),
+      userAgent: userAgent(h),
+    },
+    { validateOnly: true, settings: s },
+  );
+  return result.ok ? { ok: true, message: "Key and event accepted (validate only, nothing recorded)." } : { ok: false, error: result.error };
 }
 
 /* ---------------- Branding ---------------- */

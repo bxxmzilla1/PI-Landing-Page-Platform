@@ -87,6 +87,8 @@ model Settings {
   /// ChatGPT Ads Measurement Pixel (oaiq).
   openaiPixelId    String?
   openaiPixelDebug Boolean @default(false)
+  /// Encrypted with ENCRYPTION_KEY.
+  openaiCapiKey    String?
 
   updatedAt DateTime @updatedAt
 }

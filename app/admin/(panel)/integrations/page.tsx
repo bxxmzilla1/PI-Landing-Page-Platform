@@ -12,6 +12,7 @@ export default async function IntegrationsPage() {
       hasToken={!!s?.metaCapiToken}
       openaiPixelId={s?.openaiPixelId ?? ""}
       openaiPixelDebug={s?.openaiPixelDebug ?? false}
+      hasOpenaiKey={!!s?.openaiCapiKey}
     />
   );
 }

@@ -8,6 +8,7 @@ import {
   saveMeta,
   saveOpenAIPixel,
   saveWebhookUrl,
+  sendOpenAITestEvent,
   sendTestEvent,
   sendTestLead,
   type ActionResult,
@@ -25,6 +26,7 @@ export default function IntegrationsView(props: {
   hasToken: boolean;
   openaiPixelId: string;
   openaiPixelDebug: boolean;
+  hasOpenaiKey: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -41,6 +43,7 @@ export default function IntegrationsView(props: {
 
   const [oaiId, setOaiId] = useState(props.openaiPixelId);
   const [oaiDebug, setOaiDebug] = useState(props.openaiPixelDebug);
+  const [oaiKey, setOaiKey] = useState("");
   const [oaiMsg, setOaiMsg] = useState<Msg>(null);
 
   const go = (fn: () => Promise<void>) => startTransition(fn);
@@ -197,7 +200,7 @@ export default function IntegrationsView(props: {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-[17px] font-extrabold">OpenAI (ChatGPT Ads) pixel</h2>
+        <h2 className="m-0 text-[17px] font-extrabold">OpenAI (ChatGPT Ads) pixel and Conversions API</h2>
         <Label htmlFor="oai">Pixel ID</Label>
         <Input
           id="oai"
@@ -207,26 +210,57 @@ export default function IntegrationsView(props: {
           onChange={(e) => setOaiId(e.target.value)}
           placeholder="From Ads Manager → Conversions"
         />
+        <Label htmlFor="oaik">Conversions API key</Label>
+        <Input
+          id="oaik"
+          type="password"
+          autoComplete="off"
+          className="-mt-1.5"
+          value={oaiKey}
+          onChange={(e) => setOaiKey(e.target.value)}
+          placeholder={props.hasOpenaiKey ? "Saved (leave blank to keep)" : "Paste API key from Ads Manager → Conversions"}
+        />
         <label className="flex items-center gap-2 text-sm font-bold">
           <input type="checkbox" checked={oaiDebug} onChange={(e) => setOaiDebug(e.target.checked)} className="h-[18px] w-[18px] accent-[var(--c-primary)]" />
           Debug mode (logs pixel activity to the browser console)
         </label>
         <p className="m-0 text-[13px] text-muted">
-          Events sent: page_viewed, lead_created. Quiz answers and contact details are never sent to OpenAI. Turn debug mode off once you&apos;ve
-          confirmed events in Ads Manager.
+          Browser events: page_viewed, lead_created. With an API key, lead_created is also sent from the server with the same event ID, so OpenAI
+          counts it once. Only hashed phone and name, state, IP and browser info go to OpenAI, never quiz answers. Turn debug mode off once
+          you&apos;ve confirmed events in Ads Manager.
         </p>
         <div className="flex flex-wrap items-center gap-[10px]">
           <Button
             disabled={pending}
             onClick={() =>
               go(async () => {
-                setOaiMsg(toMsg(await saveOpenAIPixel({ pixelId: oaiId, debug: oaiDebug }), "Saved"));
+                const r = await saveOpenAIPixel({ pixelId: oaiId, debug: oaiDebug, capiKey: oaiKey });
+                setOaiMsg(toMsg(r, "Saved"));
+                if (r.ok) setOaiKey("");
                 router.refresh();
               })
             }
           >
             Save
           </Button>
+          <Button variant="secondary" disabled={pending} onClick={() => go(async () => setOaiMsg(toMsg(await sendOpenAITestEvent(), "Sent")))}>
+            Send test event
+          </Button>
+          {props.hasOpenaiKey && (
+            <Button
+              variant="secondary"
+              disabled={pending}
+              onClick={() => {
+                if (!confirm("Remove the saved OpenAI Conversions API key?")) return;
+                go(async () => {
+                  setOaiMsg(toMsg(await saveOpenAIPixel({ pixelId: oaiId, debug: oaiDebug, capiKey: "", clearKey: true }), "Key removed"));
+                  router.refresh();
+                });
+              }}
+            >
+              Remove key
+            </Button>
+          )}
           <StatusMsg msg={oaiMsg} />
         </div>
       </Card>
